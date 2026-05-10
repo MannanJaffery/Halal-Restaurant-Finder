@@ -1,19 +1,24 @@
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
+import DiscoverPage from './pages/DiscoverPage'
+import RestaurantDetailPage from './pages/RestaurantDetailPage'
 
-
-const App = () => {
+function AnimatedRoutes() {
+  const location = useLocation()
   return (
-    <>
-    <div>
-        <div className="bg-black text-white p-4">Hello, World!</div>
-
-    </div>
-
-    <p className="bg-red-500 text-white">
-      This is a simple React application that displays a black background with white text. You can customize the content and styling as needed.
-    </p>
-    </>
-
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<DiscoverPage />} />
+        <Route path="/restaurant/:id" element={<RestaurantDetailPage />} />
+      </Routes>
+    </AnimatePresence>
   )
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AnimatedRoutes />
+    </BrowserRouter>
+  )
+}
