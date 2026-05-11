@@ -19,8 +19,10 @@ function parseCSVLine(line) {
 }
 
 export function sheetParser(csv) {
-  const lines = csv.trim().split('\n')
-  const headers = parseCSVLine(lines[0]).map(h => h.trim())
+  const normalised = csv.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+  const lines = normalised.split('\n')
+  // Lowercase + strip BOM so column names always match regardless of sheet casing
+  const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase().replace(/^\uFEFF/, ''))
   return lines.slice(1)
     .filter(line => line.trim())
     .map(line => {

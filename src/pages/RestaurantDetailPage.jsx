@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import { MapContainer, TileLayer, Marker } from 'react-leaflet'
 import L from 'leaflet'
 import { useRestaurants } from '../hooks/useRestaurants'
+import { useFavorites } from '../hooks/useFavorites'
+import { useDarkMode } from '../contexts/DarkModeContext'
 import Navbar from '../components/Navbar'
 import RestaurantHero from '../components/restaurant/RestaurantHero'
 import LocationCard from '../components/restaurant/LocationCard'
@@ -21,6 +23,12 @@ export default function RestaurantDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { restaurants, loading } = useRestaurants()
+  const { toggleFavorite, isFavorited } = useFavorites()
+  const { dark } = useDarkMode()
+
+  const tileUrl = dark
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
 
   if (loading) {
     return (
@@ -46,8 +54,8 @@ export default function RestaurantDetailPage() {
     )
   }
 
-  const lat = parseFloat(restaurant.latitude)
-  const lng = parseFloat(restaurant.longitude)
+  const lat = parseFloat(restaurant.lat)
+  const lng = parseFloat(restaurant.lng)
   const hasCoords = !isNaN(lat) && !isNaN(lng)
 
   return (
@@ -60,9 +68,9 @@ export default function RestaurantDetailPage() {
     >
       <Navbar />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left — Map */}
-        <div className="hidden md:block w-2/5 relative bg-gray-100">
+      <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+        {/* Map — top strip on mobile, left panel on desktop */}
+        <div className="h-48 md:h-auto w-full md:w-2/5 relative bg-gray-100 shrink-0">
           {hasCoords ? (
             <MapContainer
               center={[lat, lng]}
@@ -71,8 +79,9 @@ export default function RestaurantDetailPage() {
               zoomControl={true}
             >
               <TileLayer
+                key={tileUrl}
                 attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                url={tileUrl}
               />
               <Marker position={[lat, lng]} />
             </MapContainer>
@@ -83,12 +92,12 @@ export default function RestaurantDetailPage() {
           )}
         </div>
 
-        {/* Right — Detail panel */}
+        {/* Detail panel */}
         <motion.div
           initial={{ x: 60, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.35, delay: 0.1 }}
-          className="flex-1 md:w-3/5 overflow-y-auto bg-white"
+          className="flex-1 overflow-y-auto bg-white"
         >
           {/* Back button */}
           <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm px-4 py-3 border-b border-gray-100">
@@ -101,7 +110,11 @@ export default function RestaurantDetailPage() {
             </button>
           </div>
 
-          <RestaurantHero restaurant={restaurant} />
+          <RestaurantHero
+            restaurant={restaurant}
+            isFavorited={isFavorited}
+            onToggleFavorite={toggleFavorite}
+          />
 
           <div className="px-5 pb-6 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
