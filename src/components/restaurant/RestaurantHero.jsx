@@ -1,4 +1,4 @@
-import { Heart, Share2, Star, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Heart, Share2, Star, CheckCircle, ChevronLeft, ChevronRight, Check } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { getHalalBadge } from '../../utils/halalBadge'
 
@@ -59,11 +59,34 @@ const STATIC_REVIEWS = 124
 export default function RestaurantHero({ restaurant, isFavorited, onToggleFavorite }) {
   const images = CUISINE_IMAGE_POOLS[restaurant.cuisine] ?? CUISINE_IMAGE_POOLS.default
   const [slide, setSlide] = useState(0)
+  const [shareLabel, setShareLabel] = useState(null)
   const badge = getHalalBadge(restaurant.halal_status)
   const favorited = isFavorited?.(restaurant.name) ?? false
 
   const prev = useCallback(() => setSlide(s => (s - 1 + images.length) % images.length), [images.length])
   const next = useCallback(() => setSlide(s => (s + 1) % images.length), [images.length])
+
+  async function handleShare() {
+    const url = window.location.href
+    const shareData = {
+      title: restaurant.name,
+      text: `Check out ${restaurant.name} — a halal restaurant in ${restaurant.city}, Finland`,
+      url,
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData)
+        setShareLabel('Shared!')
+      } catch {
+        // user cancelled — do nothing
+        return
+      }
+    } else {
+      await navigator.clipboard.writeText(url)
+      setShareLabel('Copied!')
+    }
+    setTimeout(() => setShareLabel(null), 2000)
+  }
 
   useEffect(() => {
     function onKey(e) {
@@ -155,9 +178,19 @@ export default function RestaurantHero({ restaurant, isFavorited, onToggleFavori
             >
               <Heart className={`w-4 h-4 ${favorited ? 'fill-red-500' : ''}`} />
             </button>
-            <button className="w-9 h-9 rounded-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
-              <Share2 className="w-4 h-4" />
-            </button>
+            <div className="relative">
+              <button
+                onClick={handleShare}
+                className="w-9 h-9 rounded-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+              >
+                {shareLabel ? <Check className="w-4 h-4 text-primary" /> : <Share2 className="w-4 h-4" />}
+              </button>
+              {shareLabel && (
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-medium px-2 py-1 rounded-md pointer-events-none">
+                  {shareLabel}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

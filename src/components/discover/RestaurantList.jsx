@@ -55,7 +55,9 @@ export default function RestaurantList({
           </div>
         ) : (
           filtered.map((r) => {
-            const originalIndex = restaurants.indexOf(r)
+            const originalIndex = restaurants.findIndex(
+              orig => orig.name === r.name && orig.city === r.city
+            )
             return (
               <RestaurantCard
                 key={`${r.name}-${r.city}`}

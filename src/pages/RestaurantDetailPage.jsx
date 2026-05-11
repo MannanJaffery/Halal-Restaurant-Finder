@@ -97,10 +97,10 @@ export default function RestaurantDetailPage() {
           initial={{ x: 60, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.35, delay: 0.1 }}
-          className="flex-1 overflow-y-auto bg-white"
+          className="flex-1 overflow-y-auto bg-white dark:bg-[#0a0f0c]"
         >
           {/* Back button */}
-          <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm px-4 py-3 border-b border-gray-100">
+          <div className="sticky top-0 z-10 bg-white/90 dark:bg-[#19231e]/90 backdrop-blur-sm px-4 py-3 border-b border-gray-100 dark:border-[#1e2b24]">
             <button
               onClick={() => navigate(-1)}
               className="flex items-center gap-2 text-primary text-sm font-medium hover:text-primary-hover transition-colors"

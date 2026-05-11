@@ -119,6 +119,23 @@ html.dark .text-gray-300 {
   color: #4d5d58 !important;
 }
 
+/* Primary accent — lighten in dark mode so it's not harsh green-on-green */
+html.dark .text-primary {
+  color: #74c69d !important;
+}
+
+html.dark .border-primary {
+  border-color: #74c69d !important;
+}
+
+html.dark .border-b-2.border-primary {
+  border-color: #74c69d !important;
+}
+
+html.dark .hover\:text-primary:hover {
+  color: #74c69d !important;
+}
+
 /* ── Inputs ──────────────────────────────────────────────────────────────────── */
 
 html.dark input {

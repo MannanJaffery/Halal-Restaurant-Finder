@@ -11,7 +11,7 @@ export default function Sidebar({ activeTab, onTabChange }) {
   const navigate = useNavigate()
 
   return (
-    <aside className="hidden md:flex flex-col w-16 lg:w-20 shrink-0 border-r border-gray-100 dark:border-gray-800 py-4 items-center gap-1 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md">
+    <aside className="hidden md:flex flex-col w-16 lg:w-20 shrink-0 py-4 items-center gap-1 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md">
       <div className="flex-1 flex flex-col gap-1 w-full px-2">
         {NAV_ITEMS.map(({ icon: Icon, label, tab }) => {
           const active = activeTab === tab
